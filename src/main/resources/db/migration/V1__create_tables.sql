@@ -6,7 +6,6 @@ CREATE TABLE urls (
     expires_at TIMESTAMP NOT NULL
 );
 
-CREATE INDEX idx_urls_short_code ON urls (short_code);
 CREATE INDEX idx_urls_expires_at ON urls (expires_at);
 
 CREATE TABLE click_events (
