@@ -12,7 +12,10 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import org.awaitility.Awaitility;
+
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -28,7 +31,7 @@ class UrlShortenerIntegrationTest {
     TestRestTemplate restTemplate;
 
     @Test
-    void fullLifecycle_createRedirectStatsDelete() throws InterruptedException {
+    void fullLifecycle_createRedirectStatsDelete() {
         // Create a short URL
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -51,13 +54,15 @@ class UrlShortenerIntegrationTest {
         assertThat(redirectResponse.getStatusCode()).isEqualTo(HttpStatus.FOUND);
         assertThat(redirectResponse.getHeaders().getLocation().toString()).isEqualTo("https://example.com");
 
-        // Wait briefly for async click to be recorded
-        Thread.sleep(500);
-
-        // Check stats
-        ResponseEntity<Map> statsResponse = restTemplate.getForEntity("/api/urls/" + shortCode + "/stats", Map.class);
-        assertThat(statsResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat((Integer) statsResponse.getBody().get("totalClicks")).isEqualTo(1);
+        // Wait for async click to be recorded (up to 3 seconds)
+        Awaitility.await()
+                .atMost(3, TimeUnit.SECONDS)
+                .pollInterval(100, TimeUnit.MILLISECONDS)
+                .untilAsserted(() -> {
+                    ResponseEntity<Map> statsResponse = restTemplate.getForEntity("/api/urls/" + shortCode + "/stats", Map.class);
+                    assertThat(statsResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+                    assertThat((Integer) statsResponse.getBody().get("totalClicks")).isEqualTo(1);
+                });
 
         // Delete
         restTemplate.delete("/api/urls/" + shortCode);
