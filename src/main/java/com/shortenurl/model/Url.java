@@ -14,7 +14,7 @@ public class Url {
     @Column(name = "original_url", nullable = false)
     private String originalUrl;
 
-    @Column(name = "short_code", nullable = false, unique = true, length = 11)
+    @Column(name = "short_code", unique = true, length = 11)
     private String shortCode;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -27,7 +27,6 @@ public class Url {
 
     public Url(String originalUrl, Instant createdAt, Instant expiresAt) {
         this.originalUrl = originalUrl;
-        this.shortCode = "PENDING";
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
     }
