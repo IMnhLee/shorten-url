@@ -46,8 +46,7 @@ public class UrlService {
         url.setShortCode(shortCode);
         url = urlRepository.save(url);
 
-        long clickCount = clickEventRepository.countByUrlId(url.getId());
-        return toResponse(url, clickCount);
+        return toResponse(url, 0L);
     }
 
     @Transactional(readOnly = true)
@@ -88,7 +87,11 @@ public class UrlService {
 
     private void validateUrl(String url) {
         try {
-            URI.create(url).toURL();
+            var parsed = URI.create(url).toURL();
+            String scheme = parsed.getProtocol();
+            if (!"http".equals(scheme) && !"https".equals(scheme)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "URL must use http or https scheme");
+            }
         } catch (MalformedURLException | IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid URL: " + url);
         }

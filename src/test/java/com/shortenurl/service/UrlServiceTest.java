@@ -7,7 +7,6 @@ import com.shortenurl.repository.UrlRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
@@ -46,7 +45,6 @@ class UrlServiceTest {
         when(savedUrl.getExpiresAt()).thenReturn(Instant.now().plusSeconds(86400));
         when(urlRepository.save(any(Url.class))).thenReturn(savedUrl);
         when(base62Encoder.encode(1L)).thenReturn("1");
-        when(clickEventRepository.countByUrlId(any())).thenReturn(0L);
 
         var response = urlService.createUrl("https://example.com");
 
