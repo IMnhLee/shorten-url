@@ -5,7 +5,7 @@ import com.shortenurl.service.UrlService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
@@ -18,8 +18,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RedirectControllerTest {
 
     @Autowired MockMvc mockMvc;
-    @MockBean UrlService urlService;
-    @MockBean AnalyticsService analyticsService;
+    @MockitoBean UrlService urlService;
+    @MockitoBean AnalyticsService analyticsService;
 
     @Test
     void redirect_returns302WithLocationHeader() throws Exception {
