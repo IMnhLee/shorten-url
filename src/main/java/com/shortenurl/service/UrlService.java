@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.time.Instant;
+import java.util.Optional;
 
 @Service
 public class UrlService {
@@ -36,13 +37,20 @@ public class UrlService {
     public UrlResponse createUrl(String originalUrl) {
         validateUrl(originalUrl);
 
+        Optional<Url> foundUrl = urlRepository.findByOriginalUrl(originalUrl);
+
+        if (foundUrl.isPresent()) {
+            Url existingUrl = foundUrl.get();
+            return toResponse(existingUrl, clickEventRepository.countByUrlId(existingUrl.getId()));
+        }
+
         Instant now = Instant.now();
         Instant expiresAt = now.plus(appProperties.defaultTtl());
 
         Url url = new Url(originalUrl, now, expiresAt);
         url = urlRepository.save(url);
 
-        String shortCode = base62Encoder.encode(url.getId());
+        String shortCode = base62Encoder.encode(url.getId().getMostSignificantBits() & Long.MAX_VALUE);
         url.setShortCode(shortCode);
         url = urlRepository.save(url);
 
