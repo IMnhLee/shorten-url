@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -53,16 +54,17 @@ class AnalyticsServiceTest {
 
     @Test
     void getStats_returnsTotalClicksAndTopReferrers() {
+        UUID urlId = UUID.randomUUID();
         Url url = mock(Url.class);
-        when(url.getId()).thenReturn(1L);
+        when(url.getId()).thenReturn(urlId);
         when(url.getShortCode()).thenReturn("abc");
         when(url.getOriginalUrl()).thenReturn("https://example.com");
         when(urlRepository.findByShortCode("abc")).thenReturn(Optional.of(url));
-        when(clickEventRepository.countByUrlId(1L)).thenReturn(42L);
-        when(clickEventRepository.findTopReferrersByUrlId(1L)).thenReturn(
+        when(clickEventRepository.countByUrlId(urlId)).thenReturn(42L);
+        when(clickEventRepository.findTopReferrersByUrlId(urlId)).thenReturn(
                 List.<Object[]>of(new Object[]{"https://google.com", 30L})
         );
-        when(clickEventRepository.findTopUserAgentsByUrlId(1L)).thenReturn(
+        when(clickEventRepository.findTopUserAgentsByUrlId(urlId)).thenReturn(
                 List.<Object[]>of(new Object[]{"Mozilla/5.0", 40L})
         );
 

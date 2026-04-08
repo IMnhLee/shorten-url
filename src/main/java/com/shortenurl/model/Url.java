@@ -2,14 +2,15 @@ package com.shortenurl.model;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "urls")
 public class Url {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(name = "original_url", nullable = false)
     private String originalUrl;
@@ -31,7 +32,7 @@ public class Url {
         this.expiresAt = expiresAt;
     }
 
-    public Long getId() { return id; }
+    public UUID getId() { return id; }
     public String getOriginalUrl() { return originalUrl; }
     public String getShortCode() { return shortCode; }
     public void setShortCode(String shortCode) { this.shortCode = shortCode; }

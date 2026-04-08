@@ -10,10 +10,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
 
-public interface UrlRepository extends JpaRepository<Url, Long> {
+public interface UrlRepository extends JpaRepository<Url, UUID> {
 
     Optional<Url> findByShortCode(String shortCode);
+
+    Optional<Url> findByOriginalUrl(String originalUrl);
 
     Page<Url> findAllByOrderByCreatedAtDesc(Pageable pageable);
 

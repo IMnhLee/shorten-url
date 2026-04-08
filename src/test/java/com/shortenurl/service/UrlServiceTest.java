@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -38,13 +39,13 @@ class UrlServiceTest {
     @Test
     void createUrl_savesAndReturnsShortCode() {
         Url savedUrl = mock(Url.class);
-        when(savedUrl.getId()).thenReturn(1L);
+        when(savedUrl.getId()).thenReturn(UUID.randomUUID());
         when(savedUrl.getShortCode()).thenReturn("1");
         when(savedUrl.getOriginalUrl()).thenReturn("https://example.com");
         when(savedUrl.getCreatedAt()).thenReturn(Instant.now());
         when(savedUrl.getExpiresAt()).thenReturn(Instant.now().plusSeconds(86400));
         when(urlRepository.save(any(Url.class))).thenReturn(savedUrl);
-        when(base62Encoder.encode(1L)).thenReturn("1");
+        when(base62Encoder.encode(anyLong())).thenReturn("1");
 
         var response = urlService.createUrl("https://example.com");
 
