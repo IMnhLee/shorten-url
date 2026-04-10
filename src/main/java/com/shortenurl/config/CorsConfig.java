@@ -12,7 +12,7 @@ public class CorsConfig {
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
-        config.addAllowedOrigin("https://shortenurl.meizu.io.vn");
+        config.addAllowedOrigin("https://shorturl.meizu.io.vn");
         config.addAllowedOrigin("http://127.0.0.1:8081");
         config.addAllowedMethod("*");
         config.addAllowedHeader("*");
