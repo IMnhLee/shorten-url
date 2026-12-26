@@ -30,6 +30,18 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
+    networks:
+      default:
+      # The frontend's compose project reaches the API by this alias.
+      shorten-url-net:
+        aliases:
+          - shorten-url-api
 
 volumes:
   pgdata:
+
+networks:
+  # Shared with the frontend's compose project. Create it once per host:
+  #   docker network create shorten-url-net
+  shorten-url-net:
+    external: true
